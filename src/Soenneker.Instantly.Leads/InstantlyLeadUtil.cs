@@ -40,7 +40,7 @@ public sealed class InstantlyLeadUtil : IInstantlyLeadUtil
 
         InstantlyOpenApiClient client = await _instantlyClient.Get(cancellationToken).NoSync();
 
-        return await client.Api.V2.Leads.PostAsync(lead, config => { }, cancellationToken).NoSync();
+        return await client.Api.V2.Leads.PostAsync(lead, null, cancellationToken).NoSync();
     }
 
     public async ValueTask<Lead?> Add(CreateLeadRequest request, CancellationToken cancellationToken = default)
@@ -52,7 +52,7 @@ public sealed class InstantlyLeadUtil : IInstantlyLeadUtil
 
         InstantlyOpenApiClient client = await _instantlyClient.Get(cancellationToken).NoSync();
 
-        return await client.Api.V2.Leads.PostAsync(request, config => { }, cancellationToken).NoSync();
+        return await client.Api.V2.Leads.PostAsync(request, null, cancellationToken).NoSync();
     }
 
     public async ValueTask<Lead?> GetByEmail(string email, string? campaignId = null, CancellationToken cancellationToken = default)
@@ -73,7 +73,7 @@ public sealed class InstantlyLeadUtil : IInstantlyLeadUtil
         if (campaignId != null)
             requestBody.Campaign = campaignId;
 
-        ListLeads200Response? response = await client.Api.V2.Leads.List.PostAsync(requestBody, config => { }, cancellationToken).NoSync();
+        ListLeads200Response? response = await client.Api.V2.Leads.List.PostAsync(requestBody, null, cancellationToken).NoSync();
 
         return response?.Items is { Count: > 0 } items ? items[0] : null;
     }
@@ -95,7 +95,7 @@ public sealed class InstantlyLeadUtil : IInstantlyLeadUtil
         if (campaignId != null)
             requestBody.Campaign = campaignId;
 
-        ListLeads200Response? response = await client.Api.V2.Leads.List.PostAsync(requestBody, config => { }, cancellationToken).NoSync();
+        ListLeads200Response? response = await client.Api.V2.Leads.List.PostAsync(requestBody, null, cancellationToken).NoSync();
 
         return response?.Items;
     }
@@ -107,6 +107,7 @@ public sealed class InstantlyLeadUtil : IInstantlyLeadUtil
 
         InstantlyOpenApiClient client = await _instantlyClient.Get(cancellationToken).NoSync();
 
+        var leads = client.Api.V2.Leads;
         var requestBody = new ListLeadsRequest
         {
             Contacts = emails
@@ -115,7 +116,7 @@ public sealed class InstantlyLeadUtil : IInstantlyLeadUtil
         if (campaignId != null)
             requestBody.Campaign = campaignId;
 
-        ListLeads200Response? response = await client.Api.V2.Leads.List.PostAsync(requestBody, config => { }, cancellationToken).NoSync();
+        ListLeads200Response? response = await leads.List.PostAsync(requestBody, null, cancellationToken).NoSync();
 
         if (response?.Items is not { Count: > 0 })
             return null;
@@ -125,7 +126,7 @@ public sealed class InstantlyLeadUtil : IInstantlyLeadUtil
             if (lead.Id == null)
                 continue;
 
-            await client.Api.V2.Leads[lead.Id].DeleteAsync(config => { }, cancellationToken).NoSync();
+            await leads[lead.Id].DeleteAsync(null, cancellationToken).NoSync();
         }
 
         return response.Items[0];
