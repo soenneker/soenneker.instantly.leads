@@ -35,7 +35,7 @@ public sealed class InstantlyLeadUtil : IInstantlyLeadUtil
         lead.Campaign = campaignId;
         lead.Email = lead.Email?.ToLowerInvariantFast();
 
-        if (_log)
+        if (_log && _logger.IsEnabled(LogLevel.Debug))
             _logger.LogDebug("Adding lead ({email}) to Instantly campaign ({CampaignId})...", lead.Email, campaignId);
 
         InstantlyOpenApiClient client = await _instantlyClient.Get(cancellationToken).NoSync();
@@ -47,7 +47,7 @@ public sealed class InstantlyLeadUtil : IInstantlyLeadUtil
     {
         request.Email = request.Email?.ToLowerInvariantFast();
 
-        if (_log)
+        if (_log && _logger.IsEnabled(LogLevel.Debug))
             _logger.LogDebug("Adding lead ({email}) to Instantly campaign ({CampaignId})...", request.Email, request.Campaign);
 
         InstantlyOpenApiClient client = await _instantlyClient.Get(cancellationToken).NoSync();
@@ -59,7 +59,7 @@ public sealed class InstantlyLeadUtil : IInstantlyLeadUtil
     {
         email = email.ToLowerInvariantFast();
 
-        if (_log)
+        if (_log && _logger.IsEnabled(LogLevel.Debug))
             _logger.LogDebug("Getting lead from Instantly with email ({email}) and campaign ({CampaignId})...", email, campaignId);
 
         InstantlyOpenApiClient client = await _instantlyClient.Get(cancellationToken).NoSync();
@@ -82,7 +82,7 @@ public sealed class InstantlyLeadUtil : IInstantlyLeadUtil
     {
         email = email.ToLowerInvariantFast();
 
-        if (_log)
+        if (_log && _logger.IsEnabled(LogLevel.Debug))
             _logger.LogDebug("Searching for lead from Instantly with email ({email}) and campaign ({CampaignId})...", email, campaignId);
 
         InstantlyOpenApiClient client = await _instantlyClient.Get(cancellationToken).NoSync();
