@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging;
+using System;
 using Soenneker.Instantly.Leads.Abstract;
 using System.Threading.Tasks;
 using System.Threading;
@@ -17,6 +18,18 @@ namespace Soenneker.Instantly.Leads;
 /// <inheritdoc cref="IInstantlyLeadUtil" />
 public sealed class InstantlyLeadUtil : IInstantlyLeadUtil
 {
+    private static readonly Action<ILogger, string?, string?, Exception?> _logAdd =
+        LoggerMessage.Define<string?, string?>(LogLevel.Debug, default, "Adding lead ({email}) to Instantly campaign ({CampaignId})...", new LogDefineOptions { SkipEnabledCheck = true });
+
+    private static readonly Action<ILogger, string?, string?, Exception?> _logGetByEmail =
+        LoggerMessage.Define<string?, string?>(LogLevel.Debug, default, "Getting lead from Instantly with email ({email}) and campaign ({CampaignId})...", new LogDefineOptions { SkipEnabledCheck = true });
+
+    private static readonly Action<ILogger, string?, string?, Exception?> _logSearch =
+        LoggerMessage.Define<string?, string?>(LogLevel.Debug, default, "Searching for lead from Instantly with email ({email}) and campaign ({CampaignId})...", new LogDefineOptions { SkipEnabledCheck = true });
+
+    private static readonly Action<ILogger, string?, string?, Exception?> _logDelete =
+        LoggerMessage.Define<string?, string?>(LogLevel.Warning, default, "Deleting leads from Instantly with emails ({emails}) and campaign ({CampaignId})...", new LogDefineOptions { SkipEnabledCheck = true });
+
     private readonly IInstantlyOpenApiClientUtil _instantlyClient;
     private readonly ILogger<InstantlyLeadUtil> _logger;
 
@@ -36,7 +49,7 @@ public sealed class InstantlyLeadUtil : IInstantlyLeadUtil
         lead.Email = lead.Email?.ToLowerInvariantFast();
 
         if (_log && _logger.IsEnabled(LogLevel.Debug))
-            _logger.LogDebug("Adding lead ({email}) to Instantly campaign ({CampaignId})...", lead.Email, campaignId);
+            _logAdd(_logger, lead.Email, campaignId, null);
 
         InstantlyOpenApiClient client = await _instantlyClient.Get(cancellationToken).NoSync();
 
@@ -48,7 +61,7 @@ public sealed class InstantlyLeadUtil : IInstantlyLeadUtil
         request.Email = request.Email?.ToLowerInvariantFast();
 
         if (_log && _logger.IsEnabled(LogLevel.Debug))
-            _logger.LogDebug("Adding lead ({email}) to Instantly campaign ({CampaignId})...", request.Email, request.Campaign);
+            _logAdd(_logger, request.Email, request.Campaign, null);
 
         InstantlyOpenApiClient client = await _instantlyClient.Get(cancellationToken).NoSync();
 
@@ -60,7 +73,7 @@ public sealed class InstantlyLeadUtil : IInstantlyLeadUtil
         email = email.ToLowerInvariantFast();
 
         if (_log && _logger.IsEnabled(LogLevel.Debug))
-            _logger.LogDebug("Getting lead from Instantly with email ({email}) and campaign ({CampaignId})...", email, campaignId);
+            _logGetByEmail(_logger, email, campaignId, null);
 
         InstantlyOpenApiClient client = await _instantlyClient.Get(cancellationToken).NoSync();
 
@@ -83,7 +96,7 @@ public sealed class InstantlyLeadUtil : IInstantlyLeadUtil
         email = email.ToLowerInvariantFast();
 
         if (_log && _logger.IsEnabled(LogLevel.Debug))
-            _logger.LogDebug("Searching for lead from Instantly with email ({email}) and campaign ({CampaignId})...", email, campaignId);
+            _logSearch(_logger, email, campaignId, null);
 
         InstantlyOpenApiClient client = await _instantlyClient.Get(cancellationToken).NoSync();
 
@@ -103,7 +116,7 @@ public sealed class InstantlyLeadUtil : IInstantlyLeadUtil
     public async ValueTask<Lead?> Delete(List<string> emails, string? campaignId = null, CancellationToken cancellationToken = default)
     {
         if (_log && _logger.IsEnabled(LogLevel.Warning))
-            _logger.LogWarning("Deleting leads from Instantly with emails ({emails}) and campaign ({CampaignId})...", string.Join(", ", emails), campaignId);
+            _logDelete(_logger, string.Join(", ", emails), campaignId, null);
 
         InstantlyOpenApiClient client = await _instantlyClient.Get(cancellationToken).NoSync();
 
